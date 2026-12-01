@@ -1,4 +1,10 @@
-# Practical assignments 9, 10, and 11
+# Practical assignments 9–12
+
+## Product API versions
+
+Products require the `api-version` query parameter. In Swagger, sign in using an administrator account, paste the access token into **Authorize**, and switch between **AutoFix API v1.0** and **AutoFix API v2.0** using **Select a definition**. Run `GET /api/products` in each document to compare the original array with the new catalog object containing nested product, pricing and availability data and pagination.
+
+Both versions share product detail and write operations. Product creation returns a `Location` with the requested version. Product responses report supported versions in `api-supported-versions`. Requests without a version and requests for `3.0` return 400. Authentication and the other controllers remain version-neutral.
 
 The API combines layered CRUD and reservations with JWT authentication, role and resource authorization, CORS, and login rate limiting. The separate React client demonstrates requests from another origin.
 

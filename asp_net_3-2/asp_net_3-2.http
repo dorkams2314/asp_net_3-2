@@ -1,4 +1,5 @@
 @host = http://localhost:5152
+@adminToken = paste-admin-access-token-here
 @orderId = 1
 @productId = 1
 @reservationId = 1
@@ -6,8 +7,21 @@
 ### Paginated orders with nested customer and items; inspect X-Total-Count
 GET {{host}}/api/orders?page=1&pageSize=10
 
-### Related entities
-GET {{host}}/api/products?page=1&pageSize=10
+### Flat product list in 1.0, using an Admin access token
+GET {{host}}/api/products?api-version=1.0&page=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+
+### Nested product catalog in 2.0
+GET {{host}}/api/products?api-version=2.0&page=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+
+### Missing version returns 400
+GET {{host}}/api/products
+Authorization: Bearer {{adminToken}}
+
+### Unsupported version returns 400
+GET {{host}}/api/products?api-version=3.0
+Authorization: Bearer {{adminToken}}
 
 ### Create an order for an existing customer
 POST {{host}}/api/orders
@@ -18,7 +32,8 @@ Content-Type: application/json
 }
 
 ### Set available stock to its actual value
-PATCH {{host}}/api/products/{{productId}}
+PATCH {{host}}/api/products/{{productId}}?api-version=2.0
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {

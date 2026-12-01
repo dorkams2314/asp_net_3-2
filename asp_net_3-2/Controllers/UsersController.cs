@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using System.ComponentModel.DataAnnotations;
 using asp_net_3_2.DTOs.Auth;
 using asp_net_3_2.DTOs.Users;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace asp_net_3_2.Controllers;
 
 [ApiController]
+[ApiVersionNeutral]
 [Route("api/users")]
 [Authorize]
 public sealed class UsersController(IAccountService service, IAuthorizationService authorization) : ControllerBase

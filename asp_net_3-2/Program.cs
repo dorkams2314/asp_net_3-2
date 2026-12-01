@@ -1,3 +1,6 @@
+using Asp.Versioning;
+using Asp.Versioning.ApiExplorer;
+using asp_net_3_2.OpenApi;
 using asp_net_3_2.Security;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +47,14 @@ builder.Services.AddScoped<IService<OrderDto, CreateOrderDto, UpdateOrderDto, Pa
 builder.Services.AddScoped<IRepository<Reservation>, ReservationRepository>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddApiVersioning(options =>
+{
+    options.ApiVersionReader = new QueryStringApiVersionReader("api-version");
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = false;
+    options.ReportApiVersions = true;
+}).AddMvc().AddApiExplorer(options => options.GroupNameFormat = "'v'VV");
+builder.Services.ConfigureOptions<VersionedSwaggerOptions>();
 builder.Services.AddApiSecurity(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
@@ -53,7 +64,14 @@ app.Services.GetRequiredService<AutoMapper.IConfigurationProvider>().AssertConfi
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        var versions = app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
+        foreach (var description in versions.ApiVersionDescriptions)
+        {
+            options.SwaggerEndpoint($"./{description.GroupName}/swagger.json", $"AutoFix API {description.GroupName}");
+        }
+    });
 }
 
 if (!app.Environment.IsDevelopment())
